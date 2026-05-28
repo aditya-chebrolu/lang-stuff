@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LangChain Cheatsheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1c2128;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --l1: #3b82f6;
+    --l2: #10b981;
+    --l3: #8b5cf6;
+    --l4: #f59e0b;
+    --l5: #ec4899;
+    --radius: 8px;
+    --sidebar-w: 260px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+    font-size: 14px;
+  }
+
+  /* ── SIDEBAR ── */
+  #sidebar {
+    width: var(--sidebar-w);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  #sidebar-header {
+    padding: 20px 16px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  #sidebar-header h1 {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  #sidebar-header .logo {
+    width: 24px; height: 24px;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+  }
+
+  #search-wrap {
+    margin-top: 10px;
+    position: relative;
+  }
+
+  #search {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 7px 10px 7px 30px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    outline: none;
+    transition: border-color .15s;
+  }
+
+  #search:focus { border-color: var(--l1); }
+  #search::placeholder { color: var(--muted); }
+
+  #search-wrap svg {
+    position: absolute;
+    left: 9px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  #nav {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 0;
+  }
+
+  #nav::-webkit-scrollbar { width: 4px; }
+  #nav::-webkit-scrollbar-track { background: transparent; }
+  #nav::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .level-group { margin-bottom: 4px; }
+
+  .level-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 16px;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    user-select: none;
+    transition: color .15s;
+  }
+
+  .level-toggle:hover { color: var(--text); }
+
+  .level-badge {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .level-toggle .chevron {
+    margin-left: auto;
+    transition: transform .2s;
+    font-size: 10px;
+  }
+
+  .level-toggle.open .chevron { transform: rotate(90deg); }
+
+  .level-lessons { display: none; }
+  .level-lessons.open { display: block; }
+
+  .lesson-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 6px 16px 6px 32px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: color .15s, background .15s;
+    border-radius: 0;
+    position: relative;
+  }
+
+  .lesson-btn:hover { color: var(--text); background: var(--surface2); }
+
+  .lesson-btn.active {
+    color: var(--text);
+    background: var(--surface2);
+    font-weight: 500;
+  }
+
+  .lesson-btn.active::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 4px; bottom: 4px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+  }
+
+  /* ── MAIN ── */
+  #main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  #topbar {
+    padding: 0 28px;
+    height: 52px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+
+  #breadcrumb {
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  #breadcrumb span { color: var(--text); font-weight: 500; }
+
+  #content-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 28px;
+  }
+
+  #content-scroll::-webkit-scrollbar { width: 6px; }
+  #content-scroll::-webkit-scrollbar-track { background: transparent; }
+  #content-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  /* ── LESSON CONTENT ── */
+  .lesson-header {
+    margin-bottom: 24px;
+  }
+
+  .lesson-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .level-pill {
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .3px;
+  }
+
+  .file-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--surface2);
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+
+  .lesson-title {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -.5px;
+    margin-bottom: 8px;
+  }
+
+  .lesson-desc {
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 680px;
+  }
+
+  /* ── CARDS ── */
+  .cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .cards.full { grid-template-columns: 1fr; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+
+  .card-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: var(--muted);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ── KEY POINTS ── */
+  .points { list-style: none; }
+
+  .points li {
+    padding: 5px 0;
+    color: var(--text);
+    line-height: 1.5;
+    display: flex;
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  .points li::before {
+    content: '›';
+    color: var(--muted);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .points li strong { color: var(--text); font-weight: 600; }
+  .points li code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #79c0ff;
+  }
+
+  /* ── PATTERN BOX ── */
+  .pattern-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-left: 3px solid;
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: #79c0ff;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .pattern-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* ── CODE BLOCK ── */
+  .code-wrap {
+    position: relative;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin-bottom: 0;
+  }
+
+  .code-header {
+    background: #161b22;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .code-lang {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .copy-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    transition: all .15s;
+  }
+
+  .copy-btn:hover { color: var(--text); border-color: var(--text); }
+  .copy-btn.copied { color: #10b981; border-color: #10b981; }
+
+  .code-wrap pre {
+    margin: 0 !important;
+    border-radius: 0 !important;
+    border: none !important;
+  }
+
+  .code-wrap pre code {
+    font-family: 'JetBrains Mono', monospace !important;
+    font-size: 13px !important;
+    line-height: 1.6 !important;
+    padding: 16px !important;
+  }
+
+  /* ── TAGS / OUTPUT ── */
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .tag {
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .output-box {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: #3fb950;
+    line-height: 1.6;
+  }
+
+  /* ── DIVIDER ── */
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: var(--muted);
+    margin: 24px 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── EMPTY / HOME ── */
+  #home {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    text-align: center;
+    gap: 16px;
+  }
+
+  #home h2 { font-size: 28px; font-weight: 700; letter-spacing: -.5px; }
+  #home p { color: var(--muted); max-width: 420px; line-height: 1.6; }
+
+  .level-grid {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 8px;
+  }
+
+  .level-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    cursor: pointer;
+    transition: border-color .15s, transform .15s;
+    min-width: 120px;
+    text-align: center;
+  }
+
+  .level-card:hover { transform: translateY(-2px); }
+
+  .level-card .num {
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .level-card .name { font-size: 13px; font-weight: 500; }
+
+  /* ── SEARCH RESULTS ── */
+  #search-results { display: none; }
+  #search-results.active { display: block; }
+  #lesson-content { display: block; }
+  #lesson-content.hidden { display: none; }
+
+  .search-result-item {
+    padding: 10px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: border-color .15s;
+  }
+
+  .search-result-item:hover { border-color: var(--muted); }
+  .search-result-item .r-title { font-weight: 600; margin-bottom: 3px; }
+  .search-result-item .r-meta { font-size: 12px; color: var(--muted); }
+  .search-result-item mark { background: #2d333b; color: #ffa657; border-radius: 2px; padding: 0 2px; }
+</style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<aside id="sidebar">
+  <div id="sidebar-header">
+    <h1>
+      <span class="logo">🦜</span>
+      LangChain Cheatsheet
+    </h1>
+    <div id="search-wrap">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input id="search" type="text" placeholder="Search lessons…" autocomplete="off" />
+    </div>
+  </div>
+  <nav id="nav"></nav>
+</aside>
+
+<!-- ── MAIN ── -->
+<main id="main">
+  <div id="topbar">
+    <div id="breadcrumb">LangChain › <span id="bc-text">Overview</span></div>
+  </div>
+  <div id="content-scroll">
+    <div id="search-results"></div>
+    <div id="lesson-content">
+      <div id="home">
+        <h2>LangChain Cheatsheet</h2>
+        <p>Interactive reference for all 5 levels. Pick a lesson from the sidebar or click a level to jump in.</p>
+        <div class="level-grid" id="home-grid"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────
+const LEVELS = [
+  { id: 'l1', name: 'Basics',            color: '#3b82f6', num: 1 },
+  { id: 'l2', name: 'Chains',            color: '#10b981', num: 2 },
+  { id: 'l3', name: 'Memory',            color: '#8b5cf6', num: 3 },
+  { id: 'l4', name: 'Structured Output', color: '#f59e0b', num: 4 },
+  { id: 'l5', name: 'Tools',             color: '#ec4899', num: 5 },
+];
+
+const LESSONS = [
+  // ── Level 1: Basics ──────────────────────────────────────────────────
+  {
+    id: 'l1-01', level: 'l1', title: 'Hello LangChain',
+    file: '01_basics/01_hello_langchain.py',
+    desc: 'Make your first LLM call using ChatOpenAI. The simplest entry point — invoke the model directly with a HumanMessage and read the response.',
+    pattern: 'llm.invoke([HumanMessage(content="...")])',
+    patternLabel: 'CORE CALL',
+    points: [
+      '<code>ChatOpenAI(model="gpt-4o-mini")</code> — load the model',
+      '<code>HumanMessage</code> wraps user text before sending',
+      'Response is an <code>AIMessage</code> — read <code>.content</code> for the string',
+      '<code>load_dotenv()</code> reads <code>OPENAI_API_KEY</code> from <code>.env</code>',
+    ],
+    code: `from langchain_openai import ChatOpenAI
+from langchain_core.messages import HumanMessage
+from dotenv import load_dotenv
+
+load_dotenv()
+
+llm = ChatOpenAI(model="gpt-4o-mini")
+response = llm.invoke([HumanMessage(content="What is LangChain?")])
+print(response.content)`,
+    output: '# LangChain is a framework for building applications powered by large\n# language models. It provides tools for chaining LLM calls, managing\n# prompts, handling memory, and integrating external tools.',
+    tags: ['ChatOpenAI', 'HumanMessage', 'invoke'],
+  },
+  {
+    id: 'l1-02', level: 'l1', title: 'Prompt Templates',
+    file: '01_basics/02_prompt_template.py',
+    desc: 'Use ChatPromptTemplate to build reusable prompts with variables. Introduces the LCEL pipe operator (|) for chaining components.',
+    pattern: 'prompt | llm',
+    patternLabel: 'LCEL PIPE',
+    points: [
+      '<code>ChatPromptTemplate.from_messages()</code> — define system + human turns',
+      '<code>{topic}</code> style placeholders are filled at invoke time',
+      'The <strong>|</strong> operator creates a Runnable chain',
+      '<code>chain.invoke({"topic": "..."})</code> — pass variables as a dict',
+    ],
+    code: `from langchain_core.prompts import ChatPromptTemplate
+from langchain_openai import ChatOpenAI
+
+llm = ChatOpenAI(model="gpt-4o-mini")
+
+prompt = ChatPromptTemplate.from_messages([
+    ("system", "You are a helpful assistant that explains {topic} clearly."),
+    ("human", "Give me a one-sentence summary of {topic}."),
+])
+
+chain = prompt | llm
+response = chain.invoke({"topic": "neural networks"})
+print(response.content)`,
+    tags: ['ChatPromptTemplate', 'LCEL', 'pipe operator'],
+  },
+  {
+    id: 'l1-03', level: 'l1', title: 'Output Parser',
+    file: '01_basics/03_output_parser.py',
+    desc: 'Add StrOutputParser at the end of a chain to get a plain Python string instead of an AIMessage object.',
+    pattern: 'prompt | llm | StrOutputParser()',
+    patternLabel: 'FULL CHAIN',
+    points: [
+      '<code>StrOutputParser()</code> converts <code>AIMessage</code> → plain <code>str</code>',
+      'Add it as the last step in any LCEL pipe',
+      'No more <code>.content</code> — the chain returns the string directly',
+    ],
+    code: `from langchain_core.output_parsers import StrOutputParser
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_openai import ChatOpenAI
+
+llm = ChatOpenAI(model="gpt-4o-mini")
+prompt = ChatPromptTemplate.from_messages([
+    ("system", "You are a concise assistant."),
+    ("human", "{question}"),
+])
+
+chain = prompt | llm | StrOutputParser()
+result = chain.invoke({"question": "What is Python?"})
+print(result)  # plain string, not AIMessage`,
+    tags: ['StrOutputParser', 'LCEL'],
+  },
+  {
+    id: 'l1-04', level: 'l1', title: 'Few-Shot Prompting',
+    file: '01_basics/04_few_shot.py',
+    desc: 'Teach the model a pattern by providing input/output examples before the real question. No fine-tuning required.',
+    pattern: 'FewShotChatMessagePromptTemplate(examples=[...]) → ChatPromptTemplate',
+    patternLabel: 'PATTERN',
+    points: [
+      'Define examples as a list of <code>{"input": ..., "output": ...}</code> dicts',
+      '<code>FewShotChatMessagePromptTemplate</code> formats them as alternating human/ai messages',
+      'Inject the few-shot block into a <code>ChatPromptTemplate</code> as a message',
+      'Great for: formatting rules, tone matching, custom transformations',
+    ],
+    code: `from langchain_core.prompts import (
+    ChatPromptTemplate, FewShotChatMessagePromptTemplate
+)
+
+examples = [
+    {"input": "happy",  "output": "sad"},
+    {"input": "fast",   "output": "slow"},
+    {"input": "bright", "output": "dark"},
+]
+
+few_shot_prompt = FewShotChatMessagePromptTemplate(
+    examples=examples,
+    example_prompt=ChatPromptTemplate.from_messages([
+        ("human", "{input}"),
+        ("ai",    "{output}"),
+    ]),
+)
+
+final_prompt = ChatPromptTemplate.from_messages([
+    ("system", "Give the opposite of the word."),
+    few_shot_prompt,
+    ("human", "{input}"),
+])
+
+chain = final_prompt | llm | StrOutputParser()
+print(chain.invoke({"input": "cold"}))  # → "hot"`,
+    tags: ['FewShotChatMessagePromptTemplate', 'examples'],
+  },
+  {
+    id: 'l1-05', level: 'l1', title: 'Chain of Thought',
+    file: '01_basics/05_chain_of_thought.py',
+    desc: 'Prompt the model to reason step-by-step before giving an answer. Significantly improves accuracy on math and logic problems.',
+    pattern: '"Think step by step. Reasoning: <steps>\\nAnswer: <final>"',
+    patternLabel: 'COT PROMPT',
+    points: [
+      'Instruct the model to output <strong>Reasoning</strong> then <strong>Answer</strong>',
+      'Works by giving the model "scratchpad" space to work through the problem',
+      'No code changes needed — it\'s purely a prompting technique',
+      'Most effective on math, multi-step logic, and disambiguation tasks',
+    ],
+    code: `from langchain_core.prompts import ChatPromptTemplate
+from langchain_openai import ChatOpenAI
+from langchain_core.output_parsers import StrOutputParser
+
+llm = ChatOpenAI(model="gpt-4o-mini")
+
+prompt = ChatPromptTemplate.from_messages([
+    ("system", """You are a math tutor. Think step by step.
+Format your response as:
+Reasoning: <your step-by-step reasoning>
+Answer: <final numerical answer>"""),
+    ("human", "{problem}"),
+])
+
+chain = prompt | llm | StrOutputParser()
+result = chain.invoke({"problem": "If a train travels 60 mph for 2.5 hours, how far does it go?"})
+print(result)
+# Reasoning: Distance = speed × time. 60 × 2.5 = 150
+# Answer: 150 miles`,
+    tags: ['chain-of-thought', 'prompting', 'reasoning'],
+  },
+  {
+    id: 'l1-06', level: 'l1', title: 'Message Types',
+    file: '01_basics/06_message_types.py',
+    desc: 'Understand the three core message types used to build multi-turn conversations without a memory system.',
+    pattern: '[SystemMessage, HumanMessage, AIMessage, HumanMessage, ...]',
+    patternLabel: 'CONVERSATION',
+    points: [
+      '<code>SystemMessage</code> — sets personality/instructions at the start',
+      '<code>HumanMessage</code> — represents user turns',
+      '<code>AIMessage</code> — represents past assistant responses',
+      'Pass a list of messages to <code>llm.invoke()</code> for multi-turn context',
+    ],
+    code: `from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
+from langchain_openai import ChatOpenAI
+
+llm = ChatOpenAI(model="gpt-4o-mini")
+
+messages = [
+    SystemMessage(content="You are a friendly Python tutor."),
+    HumanMessage(content="What is a list comprehension?"),
+    AIMessage(content="A list comprehension is a concise way to create lists."),
+    HumanMessage(content="Can you show me an example?"),
+]
+
+response = llm.invoke(messages)
+print(response.content)`,
+    tags: ['SystemMessage', 'HumanMessage', 'AIMessage', 'multi-turn'],
+  },
+
+  // ── Level 2: Chains ─────────────────────────────────────────────────
+  {
+    id: 'l2-01', level: 'l2', title: 'LCEL Basics',
+    file: '02_chains/01_lcel_basics.py',
+    desc: 'LangChain Expression Language (LCEL) uses the | operator to compose Runnables into a pipeline. Every component — prompts, models, parsers — implements the same Runnable interface.',
+    pattern: 'chain = prompt | llm | parser\nchain.invoke({"var": "value"})',
+    patternLabel: 'LCEL',
+    points: [
+      'Every LCEL component is a <strong>Runnable</strong> with <code>.invoke()</code>, <code>.stream()</code>, <code>.batch()</code>',
+      '<code>|</code> pipes output of left as input to right',
+      'Chain is lazy — nothing runs until <code>.invoke()</code> is called',
+      'Supports async via <code>await chain.ainvoke()</code>',
+    ],
+    code: `from langchain_core.prompts import ChatPromptTemplate
+from langchain_openai import ChatOpenAI
+from langchain_core.output_parsers import StrOutputParser
+
+prompt = ChatPromptTemplate.from_messages([
+    ("system", "You are a poet."),
+    ("human", "Write a haiku about {topic}."),
+])
+
+chain = prompt | ChatOpenAI(model="gpt-4o-mini") | StrOutputParser()
+
+# Single invoke
+print(chain.invoke({"topic": "coffee"}))
+
+# Batch — runs all inputs efficiently
+results = chain.batch([{"topic": "rain"}, {"topic": "code"}])
+
+# Stream — print tokens as they arrive
+for chunk in chain.stream({"topic": "cats"}):
+    print(chunk, end="", flush=True)`,
+    tags: ['LCEL', 'Runnable', 'invoke', 'stream', 'batch'],
+  },
+  {
+    id: 'l2-02', level: 'l2', title: 'Sequential Chain',
+    file: '02_chains/02_sequential_chain.py',
+    desc: 'Feed the output of one chain as input to the next. Use a lambda to reshape the data between steps.',
+    pattern: 'chain_a | (lambda out: {"key": out}) | chain_b',
+    patternLabel: 'SEQUENTIAL',
+    points: [
+      'Each chain in the sequence must <code>invoke()</code> something the next chain expects',
+      'A <code>lambda</code> or <code>RunnableLambda</code> transforms the output shape',
+      'Great for multi-step generation: title → outline → draft',
+    ],
+    code: `from langchain_core.prompts import ChatPromptTemplate
+from langchain_openai import ChatOpenAI
+from langchain_core.output_parsers import StrOutputParser
+
+llm = ChatOpenAI(model="gpt-4o-mini")
+
+title_chain = (
+    ChatPromptTemplate.from_messages([
+        ("human", "Generate a catchy blog title about {topic}.")
+    ])
+    | llm | StrOutputParser()
+)
+
+intro_chain = (
+    ChatPromptTemplate.from_messages([
+        ("human", "Write a 2-sentence intro for a blog post titled: {title}")
+    ])
+    | llm | StrOutputParser()
+)
+
+# Wire them: output of title_chain becomes {title} for intro_chain
+full_chain = title_chain | (lambda title: {"title": title}) | intro_chain
+
+result = full_chain.invoke({"topic": "async Python"})
+print(result)`,
+    tags: ['sequential', 'lambda', 'multi-step'],
+  },
+  {
+    id: 'l2-03', level: 'l2', title: 'Parallel Chain',
+    file: '02_chains/03_parallel_chain.py',
+    desc: 'Run multiple chains on the same input simultaneously with RunnableParallel. Collects all results into a dictionary.',
+    pattern: 'RunnableParallel(a=chain_a, b=chain_b).invoke(input)',
+    patternLabel: 'PARALLEL',
+    points: [
+      '<code>RunnableParallel</code> runs all branches on the <strong>same input</strong>',
+      'Output is a dict keyed by the branch names you specified',
+      'Branches run concurrently — efficient for independent LLM calls',
+    ],
+    code: `from langchain_core.runnables import RunnableParallel
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_openai import ChatOpenAI
+from langchain_core.output_parsers import StrOutputParser
+
+llm = ChatOpenAI(model="gpt-4o-mini")
+
+def make_chain(system_msg):
+    return (
+        ChatPromptTemplate.from_messages([
+            ("system", system_msg),
+            ("human", "{topic}")
+        ])
+        | llm | StrOutputParser()
+    )
+
+parallel_chain = RunnableParallel(
+    pros=make_chain("List 3 pros of the given topic."),
+    cons=make_chain("List 3 cons of the given topic."),
+    summary=make_chain("Summarize the topic in one sentence."),
+)
+
+result = parallel_chain.invoke({"topic": "remote work"})
+print(result["pros"])
+print(result["cons"])
+print(result["summary"])`,
+    tags: ['RunnableParallel', 'concurrent', 'dict output'],
+  },
+  {
+    id: 'l2-04', level: 'l2', title: 'Passthrough',
+    file: '02_chains/04_passthrough.py',
+    desc: 'RunnablePassthrough carries the original input alongside a transformed output. Useful when downstream steps need both the raw input and the result.',
+    pattern: 'RunnableParallel(original=RunnablePassthrough(), answer=chain)',
+    patternLabel: 'PASSTHROUGH',
+    points: [
+      '<code>RunnablePassthrough()</code> echoes its input unchanged',
+      'Combine with <code>RunnableParallel</code> to keep original + new data',
+      '<code>RunnablePassthrough.assign(key=fn)</code> adds fields to input dict without dropping others',
+    ],
+    code: `from langchain_core.runnables import RunnablePassthrough, RunnableParallel
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_openai import ChatOpenAI
+from langchain_core.output_parsers import StrOutputParser
+
+llm = ChatOpenAI(model="gpt-4o-mini")
+
+answer_chain = (
+    ChatPromptTemplate.from_messages([("human", "Answer briefly: {question}")])
+    | llm | StrOutputParser()
+)
+
+# Keep question AND generate answer
+chain = RunnableParallel(
+    question=RunnablePassthrough(),
+    answer=answer_chain,
+)
+
+result = chain.invoke({"question": "What is a closure in Python?"})
+print(result["question"])  # {"question": "What is a closure..."}
+print(result["answer"])    # "A closure is..."
+
+# Simpler: assign() adds keys to an existing dict
+chain2 = RunnablePassthrough.assign(answer=answer_chain)
+print(chain2.invoke({"question": "What is recursion?"}))`,
+    tags: ['RunnablePassthrough', 'assign', 'preserve input'],
+  },
+
+  // ── Level 3: Memory ──────────────────────────────────────────────────
+  {
+    id: 'l3-01', level: 'l3', title: 'Manual Chat History',
+    file: '03_memory/01_chat_history.py',
+    desc: 'Build a stateful chatbot by manually maintaining a list of messages. The simplest memory approach — no abstractions.',
+    pattern: 'history = [SystemMessage(...)]\nhistory.append(HumanMessage(...))\nresponse = llm.invoke(history)',
+    patternLabel: 'MANUAL',
+    points: [
+      'Maintain a plain list of <code>BaseMessage</code> objects',
+      'After each turn: append <code>HumanMessage</code>, invoke, append <code>AIMessage</code>',
+      'The full history is sent to the LLM on every call (growing context)',
+      'Simple but no automatic token management',
+    ],
+    code: `from langchain_openai import ChatOpenAI
+from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
+
+llm = ChatOpenAI(model="gpt-4o-mini")
+
+history = [SystemMessage(content="You are a helpful assistant.")]
+
+def chat(user_input: str) -> str:
+    history.append(HumanMessage(content=user_input))
+    response = llm.invoke(history)
+    history.append(AIMessage(content=response.content))
+    return response.content
+
+print(chat("My name is Alice."))
+print(chat("What's my name?"))  # Remembers "Alice"
+print(chat("What did I tell you first?"))`,
+    tags: ['chat history', 'manual memory', 'stateful'],
+  },
+  {
+    id: 'l3-02', level: 'l3', title: 'Conversation Buffer',
+    file: '03_memory/02_conversation_buffer.py',
+    desc: 'Use ChatMessageHistory as a structured buffer object. Integrate with a prompt using MessagesPlaceholder.',
+    pattern: 'MessagesPlaceholder(variable_name="history") + ChatMessageHistory',
+    patternLabel: 'BUFFER',
+    points: [
+      '<code>ChatMessageHistory</code> manages the message list with helper methods',
+      '<code>MessagesPlaceholder</code> injects the history list into a prompt slot',
+      'Pass history as <code>{"history": buffer.messages}</code> at invoke time',
+      '"Buffer" = keep everything (no trimming)',
+    ],
+    code: `from langchain_community.chat_message_histories import ChatMessageHistory
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+from langchain_openai import ChatOpenAI
+from langchain_core.output_parsers import StrOutputParser
+
+llm = ChatOpenAI(model="gpt-4o-mini")
+buffer = ChatMessageHistory()
+
+prompt = ChatPromptTemplate.from_messages([
+    ("system", "You are a helpful assistant."),
+    MessagesPlaceholder(variable_name="history"),
+    ("human", "{input}"),
+])
+
+chain = prompt | llm | StrOutputParser()
+
+def chat(user_input: str) -> str:
+    response = chain.invoke({
+        "input": user_input,
+        "history": buffer.messages,
+    })
+    buffer.add_user_message(user_input)
+    buffer.add_ai_message(response)
+    return response
+
+print(chat("I prefer dark mode."))
+print(chat("What UI preference did I mention?"))`,
+    tags: ['ChatMessageHistory', 'MessagesPlaceholder', 'buffer'],
+  },
+  {
+    id: 'l3-03', level: 'l3', title: 'Memory with RunnableWithMessageHistory',
+    file: '03_memory/03_memory_with_prompt.py',
+    desc: 'RunnableWithMessageHistory wraps a chain and automatically loads/saves history per session ID. Ideal for multi-user apps.',
+    pattern: 'RunnableWithMessageHistory(chain, get_session_history, ...)',
+    patternLabel: 'AUTO HISTORY',
+    points: [
+      'Provide a <code>get_session_history(session_id)</code> factory function',
+      'History is loaded before invoke and saved after — automatically',
+      'Each session ID is isolated — supports multiple concurrent users',
+      'Pass <code>config={"configurable": {"session_id": "..."}}</code> to identify the session',
+    ],
+    code: `from langchain_core.runnables.history import RunnableWithMessageHistory
+from langchain_community.chat_message_histories import ChatMessageHistory
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+from langchain_openai import ChatOpenAI
+from langchain_core.output_parsers import StrOutputParser
+
+llm = ChatOpenAI(model="gpt-4o-mini")
+store = {}  # session_id → ChatMessageHistory
+
+def get_session_history(session_id: str) -> ChatMessageHistory:
+    if session_id not in store:
+        store[session_id] = ChatMessageHistory()
+    return store[session_id]
+
+prompt = ChatPromptTemplate.from_messages([
+    ("system", "You are a helpful assistant."),
+    MessagesPlaceholder(variable_name="history"),
+    ("human", "{input}"),
+])
+
+chain = prompt | llm | StrOutputParser()
+
+chain_with_history = RunnableWithMessageHistory(
+    chain,
+    get_session_history,
+    input_messages_key="input",
+    history_messages_key="history",
+)
+
+cfg = {"configurable": {"session_id": "alice"}}
+print(chain_with_history.invoke({"input": "I love hiking."}, config=cfg))
+print(chain_with_history.invoke({"input": "What do I love?"}, config=cfg))`,
+    tags: ['RunnableWithMessageHistory', 'session', 'multi-user'],
+  },
+  {
+    id: 'l3-04', level: 'l3', title: 'Trimming History',
+    file: '03_memory/04_trimming_history.py',
+    desc: 'Prevent context overflow by trimming old messages before each LLM call. Keep only the most recent messages within a token budget.',
+    pattern: 'trim_messages(max_tokens=300, strategy="last", token_counter=llm)',
+    patternLabel: 'TRIM',
+    points: [
+      '<code>trim_messages()</code> returns a reduced list fitting within <code>max_tokens</code>',
+      '<code>strategy="last"</code> — keep the most recent messages',
+      '<code>token_counter=llm</code> — uses the model\'s actual tokenizer for accuracy',
+      '<code>include_system=True</code> — always keep the system prompt',
+      'Wire it via <code>RunnablePassthrough.assign(history=lambda x: trimmer.invoke(x["history"]))</code>',
+    ],
+    code: `from langchain_core.messages import trim_messages
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+from langchain_core.runnables import RunnablePassthrough
+from langchain_openai import ChatOpenAI
+from langchain_core.output_parsers import StrOutputParser
+
+llm = ChatOpenAI(model="gpt-4o-mini")
+
+trimmer = trim_messages(
+    max_tokens=300,
+    strategy="last",        # keep most recent
+    token_counter=llm,      # use model's tokenizer
+    include_system=True,    # always keep system prompt
+    allow_partial=False,
+    start_on="human",       # ensure we start on a human message
+)
+
+prompt = ChatPromptTemplate.from_messages([
+    ("system", "You are a helpful assistant."),
+    MessagesPlaceholder(variable_name="history"),
+    ("human", "{input}"),
+])
+
+chain = (
+    RunnablePassthrough.assign(history=lambda x: trimmer.invoke(x["history"]))
+    | prompt | llm | StrOutputParser()
+)`,
+    tags: ['trim_messages', 'token budget', 'context window'],
+  },
+
+  // ── Level 4: Structured Output ───────────────────────────────────────
+  {
+    id: 'l4-01', level: 'l4', title: 'JSON Output Parser',
+    file: '04_structured_output/01_json_output_parser.py',
+    desc: 'Extract untyped JSON from LLM responses. Simple and flexible — no schema required, but no validation either.',
+    pattern: 'prompt | llm | JsonOutputParser()',
+    patternLabel: 'JSON',
+    points: [
+      '<code>JsonOutputParser()</code> parses the LLM\'s JSON string into a Python dict',
+      'No schema enforcement — prompt must instruct the model on the JSON shape',
+      'Streams partial JSON as it\'s generated',
+      'Use when you need flexibility and schema isn\'t critical',
+    ],
+    code: `from langchain_core.output_parsers import JsonOutputParser
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_openai import ChatOpenAI
+
+llm = ChatOpenAI(model="gpt-4o-mini")
+
+prompt = ChatPromptTemplate.from_messages([
+    ("system", "Respond ONLY with valid JSON."),
+    ("human", """Extract info from: "{text}"
+Return JSON with keys: name, age, city"""),
+])
+
+chain = prompt | llm | JsonOutputParser()
+result = chain.invoke({"text": "Alice is 28 and lives in Berlin."})
+
+print(result)          # {'name': 'Alice', 'age': 28, 'city': 'Berlin'}
+print(result["name"])  # Alice`,
+    tags: ['JsonOutputParser', 'untyped JSON', 'dict'],
+  },
+  {
+    id: 'l4-02', level: 'l4', title: 'Pydantic Parser',
+    file: '04_structured_output/02_pydantic_parser.py',
+    desc: 'Define a Pydantic schema and get validated, typed model instances back from the LLM. Includes auto-generated format instructions.',
+    pattern: 'PydanticOutputParser(pydantic_object=MyModel)',
+    patternLabel: 'PYDANTIC',
+    points: [
+      'Define a <code>BaseModel</code> with <code>Field(description="...")</code> for each attribute',
+      '<code>parser.get_format_instructions()</code> generates prompt text describing the schema',
+      'Inject instructions into the prompt with <code>.partial()</code>',
+      'Returns a validated Pydantic instance — access fields as attributes',
+    ],
+    code: `from pydantic import BaseModel, Field
+from langchain_core.output_parsers import PydanticOutputParser
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_openai import ChatOpenAI
+
+class Person(BaseModel):
+    name: str   = Field(description="Full name of the person")
+    age:  int   = Field(description="Age in years")
+    city: str   = Field(description="City of residence")
+
+llm    = ChatOpenAI(model="gpt-4o-mini")
+parser = PydanticOutputParser(pydantic_object=Person)
+
+prompt = ChatPromptTemplate.from_messages([
+    ("system", "Extract person info. {format_instructions}"),
+    ("human", "{text}"),
+]).partial(format_instructions=parser.get_format_instructions())
+
+chain = prompt | llm | parser
+
+person = chain.invoke({"text": "Bob is 35 and lives in Tokyo."})
+print(person.name)  # Bob
+print(person.age)   # 35
+print(person.city)  # Tokyo`,
+    tags: ['PydanticOutputParser', 'BaseModel', 'type validation'],
+  },
+  {
+    id: 'l4-03', level: 'l4', title: 'with_structured_output()',
+    file: '04_structured_output/03_with_structured_output.py',
+    desc: 'The modern, preferred way to get structured output. One method call on the LLM handles format instructions and parsing automatically.',
+    pattern: 'structured_llm = llm.with_structured_output(MyModel)',
+    patternLabel: 'MODERN',
+    points: [
+      'Call <code>.with_structured_output(MyModel)</code> on the LLM',
+      'No manual parser or format instructions needed',
+      'Uses tool/function calling under the hood for reliability',
+      'Returns a validated Pydantic instance directly',
+      '<strong>Preferred approach</strong> in current LangChain versions',
+    ],
+    code: `from pydantic import BaseModel, Field
+from langchain_openai import ChatOpenAI
+
+class MovieReview(BaseModel):
+    title:    str   = Field(description="Movie title")
+    rating:   float = Field(description="Rating out of 10")
+    summary:  str   = Field(description="One-sentence summary")
+    thumbsup: bool  = Field(description="Would you recommend it?")
+
+llm = ChatOpenAI(model="gpt-4o-mini")
+structured_llm = llm.with_structured_output(MovieReview)
+
+review = structured_llm.invoke(
+    "Review the movie Inception for me."
+)
+
+print(review.title)    # Inception
+print(review.rating)   # 9.5
+print(review.thumbsup) # True`,
+    tags: ['with_structured_output', 'modern API', 'tool calling'],
+  },
+  {
+    id: 'l4-04', level: 'l4', title: 'Function Calling (Low Level)',
+    file: '04_structured_output/04_function_calling.py',
+    desc: 'Understand what happens under with_structured_output() by using the lower-level bind_tools() and ToolCall API directly.',
+    pattern: 'llm.bind_tools([tool_schema]).invoke(...) → response.tool_calls',
+    patternLabel: 'LOW LEVEL',
+    points: [
+      '<code>convert_to_openai_tool(Model)</code> converts Pydantic schema → OpenAI tool spec',
+      '<code>llm.bind_tools([schema])</code> tells the model which tools are available',
+      'Model returns <code>ToolCall</code> objects instead of text content',
+      'Access result via <code>response.tool_calls[0]["args"]</code>',
+      'Useful for understanding internals or building custom tool-call handling',
+    ],
+    code: `from pydantic import BaseModel, Field
+from langchain_openai import ChatOpenAI
+from langchain_core.utils.function_calling import convert_to_openai_tool
+
+class Product(BaseModel):
+    name:  str   = Field(description="Product name")
+    price: float = Field(description="Price in USD")
+    instock: bool = Field(description="Is it in stock?")
+
+llm = ChatOpenAI(model="gpt-4o-mini")
+
+# Convert schema to OpenAI tool format
+tool_schema = convert_to_openai_tool(Product)
+
+# Bind the tool to the LLM
+llm_with_tool = llm.bind_tools([tool_schema])
+
+response = llm_with_tool.invoke(
+    "Extract product info: 'The USB-C Hub costs $29.99 and is available.'"
+)
+
+# Model returns ToolCall instead of text
+print(response.content)    # "" (empty)
+print(response.tool_calls) # [{"name": "Product", "args": {...}}]
+
+# Validate with Pydantic
+args = response.tool_calls[0]["args"]
+product = Product(**args)
+print(product.name, product.price, product.instock)`,
+    tags: ['bind_tools', 'ToolCall', 'function calling', 'low level'],
+  },
+
+  // ── Level 5: Tools ───────────────────────────────────────────────────
+  {
+    id: 'l5-01', level: 'l5', title: 'Custom Tool (@tool)',
+    file: '05_tools/01_custom_tool.py',
+    desc: 'Turn any Python function into a LangChain tool using the @tool decorator. The docstring becomes the tool\'s description for the LLM.',
+    pattern: '@tool\ndef my_tool(arg: type) -> str:\n    """Description for the LLM."""',
+    patternLabel: '@TOOL',
+    points: [
+      '<code>@tool</code> decorator wraps a function as a <code>StructuredTool</code>',
+      'The <strong>docstring</strong> is the tool\'s description — make it clear and specific',
+      'Type hints define the input schema — the LLM uses these to call the tool',
+      'Access metadata: <code>tool.name</code>, <code>tool.description</code>, <code>tool.args</code>',
+      'Invoke manually: <code>tool.invoke({"city": "London"})</code>',
+    ],
+    code: `from langchain_core.tools import tool
+
+@tool
+def get_weather(city: str) -> str:
+    """Return the current weather for a given city."""
+    # Simulated — replace with real API call
+    weather_data = {
+        "London": "Cloudy, 14°C",
+        "Tokyo":  "Sunny, 22°C",
+        "NYC":    "Rainy, 18°C",
+    }
+    return weather_data.get(city, f"No data for {city}")
+
+@tool
+def add_numbers(a: float, b: float) -> float:
+    """Add two numbers together and return the result."""
+    return a + b
+
+# Inspect the tool metadata
+print(get_weather.name)        # get_weather
+print(get_weather.description) # Return the current weather...
+print(get_weather.args)        # {'city': {'title': 'City', 'type': 'string'}}
+
+# Direct invocation
+print(get_weather.invoke({"city": "Tokyo"}))  # Sunny, 22°C`,
+    tags: ['@tool', 'StructuredTool', 'docstring', 'decorator'],
+  },
+  {
+    id: 'l5-02', level: 'l5', title: 'Tool Calling Chain',
+    file: '05_tools/02_tool_calling_chain.py',
+    desc: 'Bind tools to an LLM so it can decide which tool(s) to call. The model returns ToolCall objects — execution happens separately.',
+    pattern: 'llm_with_tools = llm.bind_tools([tool1, tool2])\nresponse.tool_calls  # list of calls',
+    patternLabel: 'BIND',
+    points: [
+      '<code>llm.bind_tools([...])</code> attaches tool schemas to the model',
+      'When the LLM decides to use a tool, <code>response.content</code> is empty',
+      '<code>response.tool_calls</code> is a list of <code>{"name": ..., "args": {...}}</code> dicts',
+      'Binding ≠ executing — this step only gets the LLM\'s decision',
+    ],
+    code: `from langchain_openai import ChatOpenAI
+from langchain_core.tools import tool
+
+@tool
+def get_weather(city: str) -> str:
+    """Return the current weather for a given city."""
+    return f"It's sunny in {city}, 22°C"
+
+@tool
+def add_numbers(a: float, b: float) -> float:
+    """Add two numbers and return the result."""
+    return a + b
+
+llm = ChatOpenAI(model="gpt-4o-mini")
+llm_with_tools = llm.bind_tools([get_weather, add_numbers])
+
+response = llm_with_tools.invoke("What's the weather in Paris?")
+
+print(response.content)     # "" — model chose a tool
+print(response.tool_calls)
+# [{'name': 'get_weather', 'args': {'city': 'Paris'}, 'id': '...'}]`,
+    tags: ['bind_tools', 'tool_calls', 'decision'],
+  },
+  {
+    id: 'l5-03', level: 'l5', title: 'Tool Executor (Agentic Loop)',
+    file: '05_tools/03_tool_executor.py',
+    desc: 'Complete the tool-calling roundtrip: execute the tool, send results back to the LLM, and get the final answer. This is the core pattern behind all agents.',
+    pattern: 'invoke → tool_calls → execute → ToolMessage → invoke again → answer',
+    patternLabel: 'AGENT LOOP',
+    points: [
+      'Step 1: LLM returns <code>tool_calls</code> — append the <code>AIMessage</code> to history',
+      'Step 2: Execute each tool, wrap result in <code>ToolMessage(tool_call_id=...)</code>',
+      'Step 3: Append all <code>ToolMessage</code>s to history',
+      'Step 4: Invoke LLM again — now it writes the final human-facing answer',
+      'This 4-step loop is the foundation of agentic behavior',
+    ],
+    code: `from langchain_openai import ChatOpenAI
+from langchain_core.tools import tool
+from langchain_core.messages import HumanMessage, ToolMessage
+
+@tool
+def get_weather(city: str) -> str:
+    """Return the current weather for a given city."""
+    return f"Sunny, 22°C in {city}"
+
+@tool
+def add_numbers(a: float, b: float) -> float:
+    """Add two numbers."""
+    return a + b
+
+llm = ChatOpenAI(model="gpt-4o-mini")
+tools = [get_weather, add_numbers]
+tool_by_name = {t.name: t for t in tools}
+llm_with_tools = llm.bind_tools(tools)
+
+def run_agent(question: str) -> str:
+    messages = [HumanMessage(content=question)]
+
+    # Step 1: LLM decides which tool to call
+    ai_msg = llm_with_tools.invoke(messages)
+    messages.append(ai_msg)
+
+    # Step 2 & 3: Execute tools and collect results
+    for tc in ai_msg.tool_calls:
+        tool_result = tool_by_name[tc["name"]].invoke(tc["args"])
+        messages.append(ToolMessage(
+            content=str(tool_result),
+            tool_call_id=tc["id"],
+        ))
+
+    # Step 4: LLM generates final answer with tool results
+    final = llm_with_tools.invoke(messages)
+    return final.content
+
+print(run_agent("What's 15 + 27, and what's the weather in London?"))`,
+    tags: ['ToolMessage', 'agentic loop', 'tool execution', 'roundtrip'],
+  },
+  {
+    id: 'l5-04', level: 'l5', title: 'Built-in Tools',
+    file: '05_tools/04_built_in_tools.py',
+    desc: 'LangChain includes ready-made tools for web search (DuckDuckGo) and Wikipedia. Drop them in like custom tools.',
+    pattern: 'DuckDuckGoSearchRun()  |  WikipediaQueryRun(api_wrapper=...)',
+    patternLabel: 'BUILT-IN',
+    points: [
+      '<code>DuckDuckGoSearchRun()</code> — real-time web search, no API key needed',
+      '<code>WikipediaQueryRun(api_wrapper=WikipediaAPIWrapper())</code> — Wikipedia lookup',
+      '<code>top_k_results=1</code> — limit the number of Wikipedia results',
+      'Both work identically to custom <code>@tool</code> functions — same <code>bind_tools()</code> pattern',
+      'Install: <code>pip install duckduckgo-search wikipedia</code>',
+    ],
+    code: `from langchain_community.tools import DuckDuckGoSearchRun
+from langchain_community.tools import WikipediaQueryRun
+from langchain_community.utilities import WikipediaAPIWrapper
+from langchain_openai import ChatOpenAI
+from langchain_core.messages import HumanMessage, ToolMessage
+
+# Initialize built-in tools
+search = DuckDuckGoSearchRun()
+wiki   = WikipediaQueryRun(api_wrapper=WikipediaAPIWrapper(top_k_results=1))
+
+tools = [search, wiki]
+tool_by_name = {t.name: t for t in tools}
+
+llm = ChatOpenAI(model="gpt-4o-mini")
+llm_with_tools = llm.bind_tools(tools)
+
+def research(question: str) -> str:
+    messages = [HumanMessage(content=question)]
+    ai_msg = llm_with_tools.invoke(messages)
+    messages.append(ai_msg)
+
+    for tc in ai_msg.tool_calls:
+        result = tool_by_name[tc["name"]].invoke(tc["args"])
+        messages.append(ToolMessage(content=str(result), tool_call_id=tc["id"]))
+
+    return llm_with_tools.invoke(messages).content
+
+print(research("Who invented the World Wide Web and when?"))`,
+    tags: ['DuckDuckGoSearchRun', 'WikipediaQueryRun', 'built-in tools'],
+  },
+];
+
+// ── HELPERS ──────────────────────────────────────────────────────────────
+function levelColor(id) {
+  return LEVELS.find(l => l.id === id)?.color ?? '#888';
+}
+function levelName(id) {
+  return LEVELS.find(l => l.id === id)?.name ?? '';
+}
+function levelNum(id) {
+  return LEVELS.find(l => l.id === id)?.num ?? '';
+}
+
+// ── RENDER SIDEBAR ────────────────────────────────────────────────────────
+function buildSidebar() {
+  const nav = document.getElementById('nav');
+  nav.innerHTML = '';
+  LEVELS.forEach(level => {
+    const lessons = LESSONS.filter(l => l.level === level.id);
+    const grp = document.createElement('div');
+    grp.className = 'level-group';
+
+    const toggle = document.createElement('div');
+    toggle.className = 'level-toggle';
+    toggle.innerHTML = `
+      <span class="level-badge" style="background:${level.color}"></span>
+      Level ${level.num} — ${level.name}
+      <span class="chevron">›</span>`;
+    toggle.addEventListener('click', () => {
+      toggle.classList.toggle('open');
+      lessonList.classList.toggle('open');
+    });
+
+    const lessonList = document.createElement('div');
+    lessonList.className = 'level-lessons';
+    lessons.forEach(lesson => {
+      const btn = document.createElement('button');
+      btn.className = 'lesson-btn';
+      btn.dataset.id = lesson.id;
+      btn.textContent = lesson.title;
+      btn.style.setProperty('--lc', level.color);
+      btn.addEventListener('click', () => showLesson(lesson.id));
+      lessonList.appendChild(btn);
+    });
+
+    grp.append(toggle, lessonList);
+    nav.appendChild(grp);
+  });
+}
+
+// ── RENDER HOME ───────────────────────────────────────────────────────────
+function buildHome() {
+  const grid = document.getElementById('home-grid');
+  LEVELS.forEach(level => {
+    const card = document.createElement('div');
+    card.className = 'level-card';
+    card.style.borderTopColor = level.color;
+    card.style.borderTopWidth = '3px';
+    const count = LESSONS.filter(l => l.level === level.id).length;
+    card.innerHTML = `
+      <div class="num" style="color:${level.color}">LEVEL ${level.num}</div>
+      <div class="name">${level.name}</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px">${count} lessons</div>`;
+    card.addEventListener('click', () => {
+      const firstLesson = LESSONS.find(l => l.level === level.id);
+      if (firstLesson) showLesson(firstLesson.id);
+    });
+    grid.appendChild(card);
+  });
+}
+
+// ── SHOW LESSON ───────────────────────────────────────────────────────────
+let activeId = null;
+
+function showLesson(id) {
+  const lesson = LESSONS.find(l => l.id === id);
+  if (!lesson) return;
+  activeId = id;
+
+  // Update sidebar active state
+  document.querySelectorAll('.lesson-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.id === id);
+    if (b.dataset.id === id) b.style.setProperty('--lc', levelColor(lesson.level));
+  });
+
+  // Open the level group
+  document.querySelectorAll('.lesson-btn').forEach(b => {
+    if (b.dataset.id === id) {
+      const list = b.closest('.level-lessons');
+      const toggle = list.previousElementSibling;
+      list.classList.add('open');
+      toggle.classList.add('open');
+    }
+  });
+
+  // Update active button ::before color
+  document.querySelectorAll('.lesson-btn.active').forEach(b => {
+    b.style.setProperty('--before-color', levelColor(lesson.level));
+  });
+
+  // Breadcrumb
+  document.getElementById('bc-text').textContent = lesson.title;
+
+  const color = levelColor(lesson.level);
+  const num   = levelNum(lesson.level);
+  const name  = levelName(lesson.level);
+
+  let pointsHtml = lesson.points.map(p =>
+    `<li>${p}</li>`
+  ).join('');
+
+  let extraSection = '';
+  if (lesson.output) {
+    extraSection = `
+      <div class="section-title">Example Output</div>
+      <div class="output-box">${lesson.output}</div>`;
+  }
+
+  const html = `
+    <div class="lesson-header">
+      <div class="lesson-meta">
+        <span class="level-pill" style="background:${color}22;color:${color};border:1px solid ${color}44">
+          Level ${num} › ${name}
+        </span>
+        <span class="file-pill">${lesson.file}</span>
+      </div>
+      <div class="lesson-title">${lesson.title}</div>
+      <div class="lesson-desc">${lesson.desc}</div>
+    </div>
+
+    <div class="pattern-box" style="border-left-color:${color}">
+      <span class="pattern-label" style="background:${color}22;color:${color}">${lesson.patternLabel}</span>
+      <span>${escHtml(lesson.pattern)}</span>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-title">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Key Points
+        </div>
+        <ul class="points">${pointsHtml}</ul>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><polyline points="8 21 12 17 16 21"/></svg>
+          Topics Covered
+        </div>
+        <div class="tags">${lesson.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+      </div>
+    </div>
+
+    <div class="section-title">Code Example</div>
+    <div class="code-wrap">
+      <div class="code-header">
+        <span class="code-lang">python</span>
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+      </div>
+      <pre><code class="language-python">${escHtml(lesson.code)}</code></pre>
+    </div>
+    ${extraSection}
+    <div style="height:40px"></div>
+  `;
+
+  const content = document.getElementById('lesson-content');
+  const searchResults = document.getElementById('search-results');
+  content.innerHTML = html;
+  content.classList.remove('hidden');
+  searchResults.classList.remove('active');
+
+  // Highlight code
+  content.querySelectorAll('pre code').forEach(el => hljs.highlightElement(el));
+
+  // Scroll to top
+  document.getElementById('content-scroll').scrollTop = 0;
+
+  // Update active button border
+  document.querySelectorAll('.lesson-btn.active').forEach(b => {
+    b.style.cssText += `;border-left:3px solid ${color}`;
+    b.style.paddingLeft = '29px';
+  });
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function copyCode(btn) {
+  const code = btn.closest('.code-wrap').querySelector('code').textContent;
+  navigator.clipboard.writeText(code).then(() => {
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 1800);
+  });
+}
+
+// ── SEARCH ────────────────────────────────────────────────────────────────
+document.getElementById('search').addEventListener('input', function() {
+  const q = this.value.trim().toLowerCase();
+  const resultsEl = document.getElementById('search-results');
+  const contentEl = document.getElementById('lesson-content');
+
+  if (!q) {
+    resultsEl.classList.remove('active');
+    contentEl.classList.remove('hidden');
+    return;
+  }
+
+  const matches = LESSONS.filter(l =>
+    l.title.toLowerCase().includes(q) ||
+    l.desc.toLowerCase().includes(q) ||
+    l.tags.some(t => t.toLowerCase().includes(q)) ||
+    l.code.toLowerCase().includes(q) ||
+    l.file.toLowerCase().includes(q)
+  );
+
+  resultsEl.classList.add('active');
+  contentEl.classList.add('hidden');
+
+  if (!matches.length) {
+    resultsEl.innerHTML = `<div style="color:var(--muted);padding:20px 0">No results for "<strong>${escHtml(q)}</strong>"</div>`;
+    return;
+  }
+
+  function highlight(text, q) {
+    const re = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi');
+    return text.replace(re, '<mark>$1</mark>');
+  }
+
+  resultsEl.innerHTML = `<div style="color:var(--muted);font-size:12px;margin-bottom:12px">${matches.length} result${matches.length>1?'s':''} for "${escHtml(q)}"</div>` +
+    matches.map(l => `
+      <div class="search-result-item" onclick="showLesson('${l.id}'); document.getElementById('search').value=''; document.getElementById('search-results').classList.remove('active'); document.getElementById('lesson-content').classList.remove('hidden');">
+        <div class="r-title">${highlight(l.title, q)}</div>
+        <div class="r-meta">
+          <span style="color:${levelColor(l.level)}">${levelName(l.level)}</span>
+          &nbsp;·&nbsp;${highlight(l.file, q)}
+          &nbsp;·&nbsp;${l.tags.filter(t => t.toLowerCase().includes(q)).map(t => highlight(t,q)).join(', ') || l.tags.slice(0,2).join(', ')}
+        </div>
+      </div>`
+    ).join('');
+});
+
+// ── KEYBOARD SHORTCUTS ────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+    e.preventDefault();
+    document.getElementById('search').focus();
+  }
+  if (e.key === 'Escape') {
+    document.getElementById('search').value = '';
+    document.getElementById('search').dispatchEvent(new Event('input'));
+  }
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    if (document.activeElement.tagName === 'INPUT') return;
+    const idx = LESSONS.findIndex(l => l.id === activeId);
+    if (idx === -1) return;
+    const next = e.key === 'ArrowRight' ? LESSONS[idx+1] : LESSONS[idx-1];
+    if (next) showLesson(next.id);
+  }
+});
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+buildSidebar();
+buildHome();
+</script>
+</body>
+</html>

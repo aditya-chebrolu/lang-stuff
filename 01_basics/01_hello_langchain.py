@@ -9,4 +9,5 @@ llm = ChatOpenAI(model="gpt-4o-mini")
 response = llm.invoke(
     [HumanMessage(content="Hello! What is LangChain? ONLY respond in JSON format.")]
 )
+print(response)
 print(response.content)

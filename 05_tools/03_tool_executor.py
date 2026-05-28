@@ -1,26 +1,24 @@
 from dotenv import load_dotenv
-from langchain_openai import ChatOpenAI
-from langchain_core.tools import tool
 from langchain_core.messages import HumanMessage, ToolMessage
+from langchain_core.tools import tool
+from langchain_openai import ChatOpenAI
 
 load_dotenv()
 
-# The full tool-calling roundtrip:
-#   1. User asks something
-#   2. Model returns a ToolCall (no answer yet)
-#   3. We run the actual tool function
-#   4. We send back a ToolMessage with the result
-#   5. Model now has the data it needs and writes a final answer
+# Tool calling is a two-step loop:
+# 1. Ask the model what tool it wants to call.
+# 2. Run that tool locally and send the ToolMessage result back to the model.
+
 
 @tool
 def get_weather(city: str) -> str:
-    """Return the current weather for a given city."""
-    data = {
-        "london": "12°C, overcast",
-        "new york": "22°C, sunny",
-        "tokyo": "18°C, light rain",
+    """Return the current weather for a supported city."""
+    weather_data = {
+        "london": "12C, overcast",
+        "new york": "22C, sunny",
+        "tokyo": "18C, light rain",
     }
-    return data.get(city.lower(), f"No data for '{city}'")
+    return weather_data.get(city.lower(), f"No weather data available for {city}")
 
 
 @tool
@@ -29,40 +27,28 @@ def add_numbers(a: float, b: float) -> float:
     return a + b
 
 
-# Build a lookup so we can dispatch by name
-tools_by_name = {t.name: t for t in [get_weather, add_numbers]}
+tools = [get_weather, add_numbers]
+tool_map = {tool_obj.name: tool_obj for tool_obj in tools}
 
 llm = ChatOpenAI(model="gpt-4o-mini")
-llm_with_tools = llm.bind_tools(list(tools_by_name.values()))
+llm_with_tools = llm.bind_tools(tools)
 
+messages = [HumanMessage("What is 19.5 + 23.75?")]
+ai_message = llm_with_tools.invoke(messages)
+messages.append(ai_message)
 
-def run_with_tools(user_input: str) -> str:
-    """One-shot tool-calling loop: invoke → execute tools → final answer."""
-    messages = [HumanMessage(content=user_input)]
-
-    # Step 1: model responds — may include tool calls
-    ai_msg = llm_with_tools.invoke(messages)
-    messages.append(ai_msg)
-
-    # Step 2: execute every tool the model requested
-    for call in ai_msg.tool_calls:
-        tool_fn = tools_by_name[call["name"]]
-        result = tool_fn.invoke(call["args"])
-        # ToolMessage pairs the result back to the specific call via tool_call_id
-        messages.append(
-            ToolMessage(content=str(result), tool_call_id=call["id"])
+for tool_call in ai_message.tool_calls:
+    selected_tool = tool_map[tool_call["name"]]
+    tool_result = selected_tool.invoke(tool_call["args"])
+    messages.append(
+        ToolMessage(
+            content=str(tool_result),
+            tool_call_id=tool_call["id"],
         )
+    )
 
-    # Step 3: model sees the tool results and writes a final human-facing answer
-    if ai_msg.tool_calls:
-        final = llm_with_tools.invoke(messages)
-        return final.content
-    else:
-        return ai_msg.content
+final_response = llm_with_tools.invoke(messages)
 
+print("Initial tool calls:", ai_message.tool_calls)
+print("Final answer:", final_response.content)
 
-print(run_with_tools("What's the weather in London?"))
-print()
-print(run_with_tools("What is 47.5 plus 88.3?"))
-print()
-print(run_with_tools("Who wrote Hamlet?"))  # no tool needed

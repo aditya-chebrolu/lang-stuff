@@ -3,3 +3,6 @@ langchain-openai
 langchain-community
 openai
 python-dotenv
+faiss-cpu
+duckduckgo-search
+wikipedia
